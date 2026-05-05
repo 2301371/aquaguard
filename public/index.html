@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaGuard</title>
+    <link rel="stylesheet" href="guest.css">
+</head>
+<body class="guest-view">
+
+    <nav class="guest-nav">
+        <div class="logo">AquaGuard</div>
+    </nav>
+
+    <div class="booking-container">
+        <div class="booking-hero">
+            <h1>Book Now</h1>
+            <p>Choose your check-in and check-out dates for your reservation.</p>
+        </div>
+
+        <div class="info-note">
+            <strong>Note:</strong> This reservation form is for booking only. Wristband assignment will be completed by resort staff when you arrive.
+        </div>
+
+        <div class="calendar-panel">
+            <div class="calendar-controls">
+                <div class="calendar-input">
+                    <label>Check-in</label>
+                    <input type="text" id="displayCheckIn" class="calendar-value" readonly value="--">
+                </div>
+                <div class="calendar-input">
+                    <label>Check-out</label>
+                    <input type="text" id="displayCheckOut" class="calendar-value" readonly value="--">
+                </div>
+                <div class="calendar-input">
+                    <label>Nights</label>
+                    <input type="text" id="displayNights" class="calendar-value" readonly value="0">
+                </div>
+                
+            </div>
+            <div id="calendarMonths" class="calendar-months"></div>
+            <p class="calendar-note">Select your desired stay dates directly on the calendar.</p>
+        </div>
+
+        <div class="booking-form-card">
+            <div class="form-step-indicator">
+                <div class="form-step form-step-active">1. Select room</div>
+                <div class="form-step">2. Enter details</div>
+            </div>
+            <form id="bookingForm">
+                <input type="date" id="checkInDate" style="display:none;">
+                <input type="date" id="checkOutDate" style="display:none;">
+                <input type="text" id="nightsCount" value="0 night(s)" readonly style="display:none;">
+                <div class="step-panel step-active" data-step="1">
+                    <div class="input-group">
+                        <label>Package / Room</label>
+                        <select id="roomPackage" required>
+                            <option value="">Select a room package</option>
+                            <option value="standard">Cottage 1 </option>
+                            <option value="standard">Cottage 2 </option>
+                            <option value="premium">Table </option>
+                            <option value="family">Room 1</option>
+                            <option value="day">Room 2</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Number of Guests</label>
+                        <input type="number" id="guestCount" min="1" placeholder="Enter number of guests" required>
+                    </div>
+                    <div class="step-buttons">
+                        <button type="button" id="continueStep" class="btn-confirm btn-secondary">Continue</button>
+                    </div>
+                </div>
+                <div class="step-panel" data-step="2">
+                    <div class="input-group">
+                        <label>Main contact name</label>
+                        <input type="text" id="guestName" placeholder="Enter your name" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" id="guestEmail" placeholder="Enter your email address" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Contact Number</label>
+                        <input type="tel" id="guestPhone" placeholder="Enter your contact number" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Emergency Contact</label>
+                        <input type="tel" id="emergencyContact" placeholder="Enter emergency contact number" required>
+                    </div>
+                    <div id="additionalGuestDetails" class="additional-guest-details"></div>
+                    <div class="step-buttons">
+                        <button type="button" id="backStep" class="btn-secondary">Back</button>
+                        <button type="submit" class="btn-confirm">Reserve Now</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const checkInDate = document.getElementById('checkInDate');
+        const checkOutDate = document.getElementById('checkOutDate');
+        const nightsCount = document.getElementById('nightsCount');
+        const displayCheckIn = document.getElementById('displayCheckIn');
+        const displayCheckOut = document.getElementById('displayCheckOut');
+        const displayNights = document.getElementById('displayNights');
+        const calendarMonths = document.getElementById('calendarMonths');
+        const bookingForm = document.getElementById('bookingForm');
+        const continueStep = document.getElementById('continueStep');
+        const backStep = document.getElementById('backStep');
+        const formSteps = document.querySelectorAll('.form-step');
+        const stepPanels = document.querySelectorAll('.step-panel');
+        const guestCountInput = document.getElementById('guestCount');
+        const additionalGuestDetails = document.getElementById('additionalGuestDetails');
+
+        const today = new Date();
+        const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const calendarMonthsData = [
+            new Date(today.getFullYear(), today.getMonth(), 1),
+            new Date(today.getFullYear(), today.getMonth() + 1, 1)
+        ];
+
+        function parseLocalDate(dateString) {
+            const [year, month, day] = dateString.split('-').map(Number);
+            return new Date(year, month - 1, day);
+        }
+
+        function formatDateLabel(dateString) {
+            if (!dateString) return '--';
+            const date = parseLocalDate(dateString);
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function updateNights() {
+            const checkIn = checkInDate.value ? parseLocalDate(checkInDate.value) : null;
+            const checkOut = checkOutDate.value ? parseLocalDate(checkOutDate.value) : null;
+            if (!checkIn || !checkOut || checkOut <= checkIn) {
+                nightsCount.value = '0 night(s)';
+                displayNights.value = '0';
+                return;
+            }
+            const diffMs = checkOut - checkIn;
+            const nights = Math.round(diffMs / (1000 * 60 * 60 * 24));
+            nightsCount.value = `${nights} night(s)`;
+            displayNights.value = `${nights}`;
+        }
+
+        function updateDisplayDates() {
+            displayCheckIn.value = formatDateLabel(checkInDate.value);
+            displayCheckOut.value = formatDateLabel(checkOutDate.value);
+        }
+
+        function renderCalendar() {
+            calendarMonths.innerHTML = '';
+            calendarMonthsData.forEach((monthStart) => {
+                const monthContainer = document.createElement('div');
+                monthContainer.className = 'calendar-month';
+                const monthName = monthStart.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                monthContainer.innerHTML = `<div class="calendar-month-title">${monthName}</div>`;
+
+                const weekdayRow = document.createElement('div');
+                weekdayRow.className = 'calendar-weekdays';
+                ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(day => {
+                    const cell = document.createElement('div');
+                    cell.className = 'calendar-weekday';
+                    cell.textContent = day;
+                    weekdayRow.appendChild(cell);
+                });
+                monthContainer.appendChild(weekdayRow);
+
+                const daysGrid = document.createElement('div');
+                daysGrid.className = 'calendar-days';
+
+                const firstDayIndex = new Date(monthStart.getFullYear(), monthStart.getMonth(), 1).getDay();
+                for (let i = 0; i < firstDayIndex; i++) {
+                    const blank = document.createElement('div');
+                    blank.className = 'calendar-day blank';
+                    daysGrid.appendChild(blank);
+                }
+
+                const daysInMonth = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate();
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const date = new Date(monthStart.getFullYear(), monthStart.getMonth(), day);
+                    const dateString = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+                    const dayButton = document.createElement('button');
+                    dayButton.type = 'button';
+                    dayButton.className = 'calendar-day';
+                    dayButton.dataset.date = dateString;
+                    dayButton.textContent = day;
+                    if (date < todayStart) {
+                        dayButton.disabled = true;
+                        dayButton.classList.add('disabled');
+                    }
+                    dayButton.addEventListener('click', () => selectDate(dateString));
+                    daysGrid.appendChild(dayButton);
+                }
+
+                monthContainer.appendChild(daysGrid);
+                calendarMonths.appendChild(monthContainer);
+            });
+            highlightSelectedDates();
+        }
+
+        function selectDate(dateString) {
+            const checkIn = checkInDate.value ? parseLocalDate(checkInDate.value) : null;
+            const selected = parseLocalDate(dateString);
+            if (!checkIn || (checkIn && checkOutDate.value) || selected <= checkIn) {
+                checkInDate.value = dateString;
+                checkOutDate.value = '';
+            } else {
+                checkOutDate.value = dateString;
+            }
+            updateNights();
+            updateDisplayDates();
+            highlightSelectedDates();
+        }
+
+        function highlightSelectedDates() {
+            const start = checkInDate.value ? parseLocalDate(checkInDate.value) : null;
+            const end = checkOutDate.value ? parseLocalDate(checkOutDate.value) : null;
+            document.querySelectorAll('.calendar-day').forEach((button) => {
+                const day = parseLocalDate(button.dataset.date);
+                button.classList.toggle('selected', start && day.getTime() === start.getTime());
+                button.classList.toggle('range', start && end && day > start && day < end);
+                button.classList.toggle('end', end && day.getTime() === end.getTime());
+            });
+        }
+
+        function showFormStep(step) {
+            stepPanels.forEach((panel) => {
+                panel.classList.toggle('step-active', Number(panel.dataset.step) === step);
+            });
+            formSteps.forEach((indicator, index) => {
+                indicator.classList.toggle('form-step-active', index === step - 1);
+            });
+        }
+
+        function renderGuestCredentialFields() {
+            additionalGuestDetails.innerHTML = '';
+            const count = Number(guestCountInput.value);
+            if (!count || count <= 1) {
+                return;
+            }
+
+            const header = document.createElement('div');
+            header.className = 'guest-detail-header';
+            header.textContent = `Additional guest details (${count} guest${count > 1 ? 's' : ''})`;
+            additionalGuestDetails.appendChild(header);
+
+            for (let i = 1; i <= count; i++) {
+                const guestBlock = document.createElement('div');
+                guestBlock.className = 'guest-block';
+                guestBlock.innerHTML = `
+                    <div class="guest-block-title">Guest ${i}</div>
+                    <div class="input-group">
+                        <label>Name</label>
+                        <input type="text" name="guestName${i}" placeholder="Enter guest ${i} name" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Age</label>
+                        <input type="number" name="guestAge${i}" min="1" placeholder="Enter guest ${i} age" required>
+                    </div>
+                     </div>
+                `;
+                additionalGuestDetails.appendChild(guestBlock);
+            }
+        }
+
+        continueStep.addEventListener('click', () => {
+            const packageInput = document.getElementById('roomPackage');
+            if (!packageInput.value) {
+                alert('Please select a room package before continuing.');
+                return;
+            }
+            renderGuestCredentialFields();
+            showFormStep(2);
+        });
+
+        backStep.addEventListener('click', () => {
+            showFormStep(1);
+        });
+
+        checkInDate.addEventListener('change', () => {
+            if (checkInDate.value) {
+                checkOutDate.min = checkInDate.value;
+            }
+            updateNights();
+            updateDisplayDates();
+            highlightSelectedDates();
+        });
+        checkOutDate.addEventListener('change', () => {
+            updateNights();
+            updateDisplayDates();
+            highlightSelectedDates();
+        });
+
+        bookingForm.addEventListener('submit', function (event) {
+            const checkIn = checkInDate.value ? parseLocalDate(checkInDate.value) : null;
+            const checkOut = checkOutDate.value ? parseLocalDate(checkOutDate.value) : null;
+            if (!checkInDate.value || !checkOutDate.value) {
+                event.preventDefault();
+                alert('Please select both check-in and check-out dates.');
+                return;
+            }
+            if (checkOut <= checkIn) {
+                event.preventDefault();
+                alert('Check-out date must be after check-in date.');
+            }
+        });
+
+        renderCalendar();
+    </script>
+</body>
+</html>

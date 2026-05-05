@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaGuard</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  />
+  <link rel="stylesheet" href="style.css" />
+  <script src="app.js"></script>
+</head>
+<body>
+  <div class="login-page" id="loginPage">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="logo-text">
+          <h2>AquaGuard</h2>
+        </div>
+        <p>Admin Dashboard Login</p>
+      </div>
+
+      <form id="loginForm" class="login-form">
+        <div>
+          <label for="password">Password</label>
+          <input id="password" class="login-input" type="password" placeholder="Enter admin password" required />
+        </div>
+
+        <button type="submit" class="login-btn">Sign In</button>
+        <p class="login-note">Only admins may sign in here.</p>
+        <p id="loginError" class="login-error"></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="dashboard" id="dashboardPage" style="display: none;">
+
+    <!-- Sidebar: Navigation menu for the dashboard -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-text">
+          <h2>AquaGuard</h2>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="#dashboardSection" class="nav-item active"><i class="fa-solid fa-table-cells-large"></i> Dashboard</a>
+        <a href="#bookingsSection" class="nav-item"><i class="fa-regular fa-calendar"></i> Bookings</a>
+        <a href="#wristbandsSection" class="nav-item"><i class="fa-regular fa-clock"></i> Wristbands</a>
+        <a href="#monitoringSection" class="nav-item"><i class="fa-regular fa-compass"></i> Monitoring <i class="fa-solid fa-angle-down arrow"></i></a>
+        <a href="#alertsSection" class="nav-item"><i class="fa-regular fa-bell"></i> Alerts</a>
+      </nav>
+    </aside>
+
+    <!-- Main: Main content area of the dashboard -->
+    <main class="main-content">
+      <section id="dashboardSection" class="content-grid">
+
+        <!-- Left Column: Contains the live monitoring map and charts -->
+        <div class="left-column">
+          <div class="panel large-panel" id="monitoringSection">
+            <div class="panel-header">
+              <h3>Live Monitoring</h3>
+            </div>
+
+            <div class="map-box">
+              <img class="map-image" src="images/live.png" alt="Pool Map">
+            </div>
+
+            <div class="legend">
+              <span><i class="fa-solid fa-circle green-text"></i> Safe</span>
+              <span><i class="fa-solid fa-circle yellow-text"></i> Near Boundary</span>
+              <span><i class="fa-solid fa-circle red-text"></i> Outside Boundary</span>
+              <span><i class="fa-solid fa-user-group blue-text"></i> Emergency</span>
+            </div>
+          </div>
+
+          <div class="bottom-panels">
+            <div class="panel chart-panel" id="wristbandsSection">
+              <div class="panel-header">
+                <h3>Wristband Status</h3>
+              </div>
+
+              <div class="donut-wrap">
+                <div class="donut donut-2"></div>
+                <ul class="legend-list">
+                  <li><span><span class="c green"></span>Active</span> <b>118 (88%)</b></li>
+                  <li><span><span class="c yellow"></span>Inactive</span> <b>8 (6%)</b></li>
+                  <li><span><span class="c red"></span>Removed</span> <b>4 (3%)</b></li>
+                  <li><span><span class="c orange"></span>Low Battery</span> <b>4 (3%)</b></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Contains recent alerts and check-in/out statistics -->
+        <div class="right-column">
+          <div class="panel side-panel" id="alertsSection">
+            <div class="panel-header">
+              <h3>Recent Alerts</h3>
+              <a href="#">View All</a>
+            </div>
+
+            <div class="alert-item">
+              <div class="alert-text">
+                <h4>Outside Boundary</h4>
+                <p>Ysabell Como (WB-1023)</p>
+              </div>
+              <span>2:34 PM</span>
+            </div>
+
+            <div class="alert-item">
+              <div class="alert-text">
+                <h4>Wristband Removed</h4>
+                <p>Kiane Matira (WB-1055)</p>
+              </div>
+              <span>2:21 PM</span>
+            </div>
+
+            <div class="alert-item">
+              <div class="alert-text">
+                <h4>Emergency Button Pressed</h4>
+                <p>Carmela Aldea (WB-1077)</p>
+              </div>
+              <span>2:15 PM</span>
+            </div>
+
+            <div class="alert-item">
+              <div class="alert-text">
+                <h4>Outside Boundary</h4>
+                <p>Kenneth Marie (WB-1088)</p>
+              </div>
+              <span>1:58 PM</span>
+            </div>
+          </div>
+
+          <div class="panel side-panel" id="bookingsSection" style="display: none;">
+            <div class="panel-header">
+              <h3>Bookings</h3>
+              <a href="#">View All</a>
+            </div>
+
+            <div class="booking-list">
+              <div class="booking-item">
+                <p><strong>Guest:</strong> Carlo Reyes</p>
+                <p><strong>Slot:</strong> 4:00 PM - 5:00 PM</p>
+              </div>
+              <div class="booking-item">
+                <p><strong>Guest:</strong> Amy dela Cruz</p>
+                <p><strong>Slot:</strong> 5:00 PM - 6:00 PM</p>
+              </div>
+              <div class="booking-item">
+                <p><strong>Guest:</strong> Jonatan Santos</p>
+                <p><strong>Slot:</strong> 6:00 PM - 7:00 PM</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel side-panel small-box">
+            <div class="panel-header">
+              <h3>Today's Check In / Out</h3>
+              <a href="#">View All</a>
+            </div>
+
+            <div class="check-grid">
+              <div class="check-card">
+                <div class="mini-icon green">
+                  <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                </div>
+                <div>
+                  <p>Checked In</p>
+                  <h2>96</h2>
+                </div>
+              </div>
+
+              <div class="check-card">
+                <div class="mini-icon red">
+                  <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </div>
+                <div>
+                  <p>Checked Out</p>
+                  <h2>12</h2>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const loginPage = document.getElementById('loginPage');
+    const dashboardPage = document.getElementById('dashboardPage');
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+    const isStaff = sessionStorage.getItem('isStaff') === 'true';
+
+    function showDashboard() {
+      loginPage.style.display = 'none';
+      dashboardPage.style.display = 'flex';
+    }
+
+    function showLogin() {
+      loginPage.style.display = 'flex';
+      dashboardPage.style.display = 'none';
+    }
+
+    if (isStaff) {
+      showDashboard();
+    } else {
+      showLogin();
+    }
+
+    loginForm.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const password = document.getElementById('password').value.trim();
+      if (password === 'aquaguard') {
+        sessionStorage.setItem('isStaff', 'true');
+        showDashboard();
+      } else {
+        loginError.textContent = 'Invalid password.';
+      }
+    });
+
+    const navLinks = document.querySelectorAll('.nav-item');
+    const bookingsSection = document.getElementById('bookingsSection');
+
+    navLinks.forEach((link) => {
+      link.addEventListener('click', function (event) {
+        event.preventDefault();
+        navLinks.forEach((nav) => nav.classList.remove('active'));
+        this.classList.add('active');
+
+        const targetId = this.getAttribute('href').substring(1);
+        if (targetId === 'bookingsSection') {
+          if (bookingsSection) bookingsSection.style.display = 'block';
+          bookingsSection.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          if (bookingsSection) bookingsSection.style.display = 'none';
+          const targetSection = document.getElementById(targetId);
+          if (targetSection) {
+            targetSection.scrollIntoView({ behavior: 'smooth' });
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>
