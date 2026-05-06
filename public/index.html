@@ -8,20 +8,24 @@
 </head>
 <body class="guest-view">
 
+    <!-- Navigation Header -->
     <nav class="guest-nav">
         <div class="logo">AquaGuard</div>
     </nav>
 
     <div class="booking-container">
+        <!-- Hero Section -->
         <div class="booking-hero">
             <h1>Book Now</h1>
             <p>Choose your check-in and check-out dates for your reservation.</p>
         </div>
 
+        <!-- Info Note -->
         <div class="info-note">
             <strong>Note:</strong> This reservation form is for booking only. Wristband assignment will be completed by resort staff when you arrive.
         </div>
 
+        <!-- Calendar Panel -->
         <div class="calendar-panel">
             <div class="calendar-controls">
                 <div class="calendar-input">
@@ -36,32 +40,79 @@
                     <label>Nights</label>
                     <input type="text" id="displayNights" class="calendar-value" readonly value="0">
                 </div>
-                
             </div>
             <div id="calendarMonths" class="calendar-months"></div>
             <p class="calendar-note">Select your desired stay dates directly on the calendar.</p>
         </div>
 
+        <!-- Booking Form Card -->
         <div class="booking-form-card">
             <div class="form-step-indicator">
                 <div class="form-step form-step-active">1. Select room</div>
                 <div class="form-step">2. Enter details</div>
             </div>
+
             <form id="bookingForm">
+                <!-- Hidden date inputs for form submission -->
                 <input type="date" id="checkInDate" style="display:none;">
                 <input type="date" id="checkOutDate" style="display:none;">
                 <input type="text" id="nightsCount" value="0 night(s)" readonly style="display:none;">
+
+                <!-- Step 1: Package Selection -->
                 <div class="step-panel step-active" data-step="1">
                     <div class="input-group">
                         <label>Package / Room</label>
-                        <select id="roomPackage" required>
-                            <option value="">Select a room package</option>
-                            <option value="standard">Cottage 1 </option>
-                            <option value="standard">Cottage 2 </option>
-                            <option value="premium">Table </option>
-                            <option value="family">Room 1</option>
-                            <option value="day">Room 2</option>
-                        </select>
+                        <!-- Hidden input stores the selected package value for form submission -->
+                        <input type="hidden" id="roomPackage" name="roomPackage" value="">
+                        <!-- Grid of clickable photo cards for package selection -->
+                        <div class="package-grid" id="packageGrid">
+                            <button type="button" class="package-card" data-value="cottage-1">
+                                <div class="package-card-image">
+                                    <img src="images/Cottage 1.jpg" alt="Cottage 1 photo">
+                                </div>
+                                <div class="package-card-info">
+                                    <strong>Cottage 1</strong>
+                                    <span>Private cottage with pool view</span>
+                                </div>
+                            </button>
+                            <button type="button" class="package-card" data-value="cottage-2">
+                                <div class="package-card-image">
+                                    <img src="images/Cottage 2.jpg" alt="Cottage 2 photo">
+                                </div>
+                                <div class="package-card-info">
+                                    <strong>Cottage 2</strong>
+                                    <span>Cozy cottage for small groups</span>
+                                </div>
+                            </button>
+                            <button type="button" class="package-card" data-value="table">
+                                <div class="package-card-image">
+                                    <img src="images/Table 1.jpg" alt="Table photo">
+                                </div>
+                                <div class="package-card-info">
+                                    <strong>Table</strong>
+                                    <span>Open-air table by the pool</span>
+                                </div>
+                            </button>
+                            <button type="button" class="package-card" data-value="room-1">
+                                <div class="package-card-image">
+                                    <img src="images/Room.jpg" alt="Room 1 photo">
+                                </div>
+                                <div class="package-card-info">
+                                    <strong>Room 1</strong>
+                                    <span>Comfortable room with amenities</span>
+                                </div>
+                            </button>
+                            <button type="button" class="package-card" data-value="room-2">
+                                <div class="package-card-image">
+                                    <img src="images/Family room.jpg" alt="Room 2 photo">
+                                </div>
+                                <div class="package-card-info">
+                                    <strong>Room 2</strong>
+                                    <span>Spacious room for families</span>
+                                </div>
+                            </button>
+                        </div>
+                        <p class="input-help">Tap the image card to choose your package.</p>
                     </div>
                     <div class="input-group">
                         <label>Number of Guests</label>
@@ -71,6 +122,8 @@
                         <button type="button" id="continueStep" class="btn-confirm btn-secondary">Continue</button>
                     </div>
                 </div>
+
+                <!-- Step 2: Guest Details -->
                 <div class="step-panel" data-step="2">
                     <div class="input-group">
                         <label>Main contact name</label>
@@ -98,7 +151,9 @@
         </div>
     </div>
 
+
     <script>
+        // DOM element references
         const checkInDate = document.getElementById('checkInDate');
         const checkOutDate = document.getElementById('checkOutDate');
         const nightsCount = document.getElementById('nightsCount');
@@ -113,7 +168,21 @@
         const stepPanels = document.querySelectorAll('.step-panel');
         const guestCountInput = document.getElementById('guestCount');
         const additionalGuestDetails = document.getElementById('additionalGuestDetails');
+        const packageCards = document.querySelectorAll('.package-card');
+        const roomPackageHidden = document.getElementById('roomPackage');
 
+        // Package selection logic
+        function selectPackage(card) {
+            packageCards.forEach((item) => item.classList.remove('selected'));
+            card.classList.add('selected');
+            roomPackageHidden.value = card.dataset.value;
+        }
+
+        packageCards.forEach((card) => {
+            card.addEventListener('click', () => selectPackage(card));
+        });
+
+        // Calendar setup
         const today = new Date();
         const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
         const calendarMonthsData = [
@@ -121,6 +190,7 @@
             new Date(today.getFullYear(), today.getMonth() + 1, 1)
         ];
 
+        // Date utility functions
         function parseLocalDate(dateString) {
             const [year, month, day] = dateString.split('-').map(Number);
             return new Date(year, month - 1, day);
@@ -151,6 +221,7 @@
             displayCheckOut.value = formatDateLabel(checkOutDate.value);
         }
 
+        // Calendar rendering
         function renderCalendar() {
             calendarMonths.innerHTML = '';
             calendarMonthsData.forEach((monthStart) => {
@@ -202,13 +273,16 @@
             highlightSelectedDates();
         }
 
+        // Date selection logic
         function selectDate(dateString) {
             const checkIn = checkInDate.value ? parseLocalDate(checkInDate.value) : null;
             const selected = parseLocalDate(dateString);
-            if (!checkIn || (checkIn && checkOutDate.value) || selected <= checkIn) {
+            // If no check-in, check-out already selected, or selected date before check-in, start new check-in
+            if (!checkIn || checkOutDate.value || selected < checkIn) {
                 checkInDate.value = dateString;
                 checkOutDate.value = '';
             } else {
+                // Allow same day for check-out
                 checkOutDate.value = dateString;
             }
             updateNights();
@@ -227,6 +301,7 @@
             });
         }
 
+        // Form step navigation
         function showFormStep(step) {
             stepPanels.forEach((panel) => {
                 panel.classList.toggle('step-active', Number(panel.dataset.step) === step);
@@ -236,6 +311,7 @@
             });
         }
 
+        // Guest details rendering
         function renderGuestCredentialFields() {
             additionalGuestDetails.innerHTML = '';
             const count = Number(guestCountInput.value);
@@ -261,15 +337,14 @@
                         <label>Age</label>
                         <input type="number" name="guestAge${i}" min="1" placeholder="Enter guest ${i} age" required>
                     </div>
-                     </div>
                 `;
                 additionalGuestDetails.appendChild(guestBlock);
             }
         }
 
+        // Event listeners
         continueStep.addEventListener('click', () => {
-            const packageInput = document.getElementById('roomPackage');
-            if (!packageInput.value) {
+            if (!roomPackageHidden.value) {
                 alert('Please select a room package before continuing.');
                 return;
             }
@@ -289,6 +364,7 @@
             updateDisplayDates();
             highlightSelectedDates();
         });
+
         checkOutDate.addEventListener('change', () => {
             updateNights();
             updateDisplayDates();
@@ -303,12 +379,13 @@
                 alert('Please select both check-in and check-out dates.');
                 return;
             }
-            if (checkOut <= checkIn) {
+            if (checkOut < checkIn) {
                 event.preventDefault();
-                alert('Check-out date must be after check-in date.');
+                alert('Check-out date cannot be before check-in date. Same-day checkout is allowed.');
             }
         });
 
+        // Initialize calendar
         renderCalendar();
     </script>
 </body>
