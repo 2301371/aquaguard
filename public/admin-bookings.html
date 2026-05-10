@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaGuard Bookings</title>
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+  />
+  <link rel="stylesheet" href="admin-bookings.css" />
+</head>
+<body class="bookings-view">
+  <div class="booking-panel">
+    <div class="panel-header">
+      <h3>Bookings</h3>
+      <a href="#">Export</a>
+    </div>
+
+  
+      </div>
+      <select aria-label="Filter bookings by status">
+        <option>All status</option>
+        <option>Pending</option>
+        <option>Confirmed</option>
+        <option>Checked In</option>
+        <option>Cancelled</option>
+      </select>
+    </div>
+
+    <div class="booking-list">
+      <div class="booking-item">
+        <div class="booking-item-top">
+          <div>
+            <h4>Maria Santos</h4>
+            <p>Room 2 - 4 guests</p>
+          </div>
+          <span class="status-pill pending">Pending</span>
+        </div>
+        <div class="booking-meta">
+          <span><i class="fa-regular fa-calendar"></i> May 14 - May 15, 2026</span>
+          <span><i class="fa-regular fa-clock"></i> 1 night</span>
+          <span><i class="fa-solid fa-phone"></i> 0917 234 5678</span>
+        </div>
+        <div class="booking-actions">
+          <button type="button" class="booking-action primary">Confirm</button>
+          <button type="button" class="booking-action">View</button>
+          <button type="button" class="booking-action danger">Cancel</button>
+        </div>
+      </div>
+
+      <div class="booking-item">
+        <div class="booking-item-top">
+          <div>
+            <h4>Carlo Reyes</h4>
+            <p>Cottage 1 - 6 guests</p>
+          </div>
+          <span class="status-pill confirmed">Confirmed</span>
+        </div>
+        <div class="booking-meta">
+          <span><i class="fa-regular fa-calendar"></i> May 16 - May 16, 2026</span>
+          <span><i class="fa-regular fa-clock"></i> Same day</span>
+          <span><i class="fa-solid fa-phone"></i> 0998 111 2222</span>
+        </div>
+        <div class="booking-actions">
+          <button type="button" class="booking-action primary">Check In</button>
+          <button type="button" class="booking-action">View</button>
+          <button type="button" class="booking-action danger">Cancel</button>
+        </div>
+      </div>
+
+      <div class="booking-item">
+        <div class="booking-item-top">
+          <div>
+            <h4>Amy dela Cruz</h4>
+            <p>Table - 3 guests</p>
+          </div>
+          <span class="status-pill checked-in">Checked In</span>
+        </div>
+        <div class="booking-meta">
+          <span><i class="fa-regular fa-calendar"></i> May 10 - May 10, 2026</span>
+          <span><i class="fa-regular fa-clock"></i> Same day</span>
+          <span><i class="fa-solid fa-phone"></i> 0906 555 0198</span>
+        </div>
+        <div class="booking-actions">
+          <button type="button" class="booking-action primary">Details</button>
+          <button type="button" class="booking-action">Wristband</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

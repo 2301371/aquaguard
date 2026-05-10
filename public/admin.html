@@ -16,7 +16,8 @@
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
   />
   <link rel="stylesheet" href="style.css" />
-  <script src="app.js"></script>
+  <link rel="stylesheet" href="admin-bookings.css" />
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <div class="login-page" id="loginPage">
@@ -29,6 +30,10 @@
       </div>
 
       <form id="loginForm" class="login-form">
+        <div>
+          <label for="email">Email</label>
+          <input id="email" class="login-input" type="email" placeholder="Enter admin email" required />
+        </div>
         <div>
           <label for="password">Password</label>
           <input id="password" class="login-input" type="password" placeholder="Enter admin password" required />
@@ -143,28 +148,6 @@
             </div>
           </div>
 
-          <div class="panel side-panel" id="bookingsSection" style="display: none;">
-            <div class="panel-header">
-              <h3>Bookings</h3>
-              <a href="#">View All</a>
-            </div>
-
-            <div class="booking-list">
-              <div class="booking-item">
-                <p><strong>Guest:</strong> Carlo Reyes</p>
-                <p><strong>Slot:</strong> 4:00 PM - 5:00 PM</p>
-              </div>
-              <div class="booking-item">
-                <p><strong>Guest:</strong> Amy dela Cruz</p>
-                <p><strong>Slot:</strong> 5:00 PM - 6:00 PM</p>
-              </div>
-              <div class="booking-item">
-                <p><strong>Guest:</strong> Jonatan Santos</p>
-                <p><strong>Slot:</strong> 6:00 PM - 7:00 PM</p>
-              </div>
-            </div>
-          </div>
-
           <div class="panel side-panel small-box">
             <div class="panel-header">
               <h3>Today's Check In / Out</h3>
@@ -195,65 +178,16 @@
           </div>
         </div>
       </section>
+
+      <section id="bookingsSection" class="admin-view" style="display: none;">
+        <iframe
+          class="booking-frame"
+          src="admin-bookings.html"
+          title="Bookings"
+        ></iframe>
+      </section>
     </main>
   </div>
 
-  <script>
-    const loginPage = document.getElementById('loginPage');
-    const dashboardPage = document.getElementById('dashboardPage');
-    const loginForm = document.getElementById('loginForm');
-    const loginError = document.getElementById('loginError');
-    const isStaff = sessionStorage.getItem('isStaff') === 'true';
-
-    function showDashboard() {
-      loginPage.style.display = 'none';
-      dashboardPage.style.display = 'flex';
-    }
-
-    function showLogin() {
-      loginPage.style.display = 'flex';
-      dashboardPage.style.display = 'none';
-    }
-
-    if (isStaff) {
-      showDashboard();
-    } else {
-      showLogin();
-    }
-
-    loginForm.addEventListener('submit', function (event) {
-      event.preventDefault();
-      const password = document.getElementById('password').value.trim();
-      if (password === 'aquaguard') {
-        sessionStorage.setItem('isStaff', 'true');
-        showDashboard();
-      } else {
-        loginError.textContent = 'Invalid password.';
-      }
-    });
-
-    const navLinks = document.querySelectorAll('.nav-item');
-    const bookingsSection = document.getElementById('bookingsSection');
-
-    navLinks.forEach((link) => {
-      link.addEventListener('click', function (event) {
-        event.preventDefault();
-        navLinks.forEach((nav) => nav.classList.remove('active'));
-        this.classList.add('active');
-
-        const targetId = this.getAttribute('href').substring(1);
-        if (targetId === 'bookingsSection') {
-          if (bookingsSection) bookingsSection.style.display = 'block';
-          bookingsSection.scrollIntoView({ behavior: 'smooth' });
-        } else {
-          if (bookingsSection) bookingsSection.style.display = 'none';
-          const targetSection = document.getElementById(targetId);
-          if (targetSection) {
-            targetSection.scrollIntoView({ behavior: 'smooth' });
-          }
-        }
-      });
-    });
-  </script>
 </body>
 </html>
