@@ -122,6 +122,30 @@ input {
   font-size: 0.95rem;
 }
 
+.input-group input[type="time"] {
+  cursor: pointer;
+}
+
+.input-group input[type="time"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  border-radius: 4px;
+  margin-right: 2px;
+  opacity: 0.6;
+  filter: invert(0.8);
+}
+
+.input-group input[type="time"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+/* Ensure time inputs are not disabled or readonly */
+.input-group input[type="time"][disabled],
+.input-group input[type="time"][readonly] {
+  cursor: not-allowed;
+  background: #f3f4f6;
+  color: #9ca3af;
+}
+
 .calendar-summary {
   display: flex;
   flex-direction: column;
@@ -236,6 +260,8 @@ input {
 
 .step-panel {
   display: none;
+  overflow-y: auto;
+  max-height: 100%;
 }
 
 .step-panel.step-active {

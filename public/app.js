@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAfZ_4R1GXsuaxPEd7A7r7DIcxOpBbU5-c",
@@ -41,12 +41,26 @@ function setLoginError(message) {
   loginError.textContent = message;
 }
 
+async function getAdminByEmail(email) {
+  if (!email) return false;
+  const adminQuery = query(collection(db, 'admins'), where('email', '==', email));
+  const querySnapshot = await getDocs(adminQuery);
+  return !querySnapshot.empty;
+}
+
 async function isAdminUser(user) {
   if (!user) return false;
   console.log('Checking admin access for UID:', user.uid, 'email:', user.email);
-  const adminDoc = await getDoc(doc(db, 'admins', user.uid));
-  console.log('Admin document exists:', adminDoc.exists());
-  return adminDoc.exists();
+
+  const uidAdminDoc = await getDoc(doc(db, 'admins', user.uid));
+  if (uidAdminDoc.exists()) {
+    console.log('Admin document found by UID.');
+    return true;
+  }
+
+  const emailAdminExists = await getAdminByEmail(user.email);
+  console.log('Admin document found by email:', emailAdminExists);
+  return emailAdminExists;
 }
 
 async function handleAuthState(user) {
@@ -59,11 +73,11 @@ async function handleAuthState(user) {
         return;
       }
       await signOut(auth);
-      setLoginError(`Access denied. ${user.email} is not an admin.`);
+      setLoginError('Invalid email or password.');
     } catch (error) {
       console.error('Admin check error:', error);
       await signOut(auth);
-      setLoginError(`Admin check failed: ${error.code || error.message}`);
+      setLoginError('Invalid email or password.');
     }
   }
   showLogin();
@@ -96,23 +110,26 @@ function initNavigation() {
 async function handleLogin(event) {
   event.preventDefault();
   const email = emailInput.value.trim();
-  const password = passwordInput.value.trim();
+  const password = passwordInput.value;
 
-  if (!email || !password) {
+  if (!email || !password.trim()) {
     setLoginError('Please enter both email and password.');
     return;
   }
 
   try {
+    await setPersistence(auth, browserLocalPersistence);
     await signInWithEmailAndPassword(auth, email, password);
   } catch (error) {
     console.error('Firebase login error:', error);
     let message = `Login failed: ${error.code || error.message}`;
-    if (
-      error.code === 'auth/invalid-credential' ||
-      error.code === 'auth/user-not-found' ||
-      error.code === 'auth/wrong-password'
-    ) {
+    if (error.code === 'auth/invalid-email') {
+      message = 'Invalid email address.';
+    } else if (error.code === 'auth/user-not-found') {
+      message = 'No admin account found with that email.';
+    } else if (error.code === 'auth/wrong-password') {
+      message = 'Incorrect password.';
+    } else if (error.code === 'auth/invalid-credential') {
       message = 'Invalid email or password.';
     } else if (error.code === 'auth/operation-not-allowed') {
       message = 'Email/password login is not enabled in Firebase.';

@@ -673,6 +673,22 @@ a {
   margin-top: 5px;
 }
 
+.c.green {
+  background: #22c55e;
+}
+
+.c.yellow {
+  background: #facc15;
+}
+
+.c.red {
+  background: #ef4444;
+}
+
+.c.orange {
+  background: #f59e0b;
+}
+
 .gray {
   background: #d1d5db;
 }

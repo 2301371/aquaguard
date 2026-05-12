@@ -25,38 +25,46 @@
             <strong>Note:</strong> This reservation form is for booking only. Wristband assignment will be completed by resort staff when you arrive.
         </div>
 
-        <!-- Calendar Panel -->
-        <div class="calendar-panel">
-            <div class="calendar-controls">
-                <div class="calendar-input">
-                    <label>Check-in</label>
-                    <input type="text" id="displayCheckIn" class="calendar-value" readonly value="--">
-                </div>
-                <div class="calendar-input">
-                    <label>Check-out</label>
-                    <input type="text" id="displayCheckOut" class="calendar-value" readonly value="--">
-                </div>
-                <div class="calendar-input">
-                    <label>Nights</label>
-                    <input type="text" id="displayNights" class="calendar-value" readonly value="0">
-                </div>
-            </div>
-            <div id="calendarMonths" class="calendar-months"></div>
-            <p class="calendar-note">Select your desired stay dates directly on the calendar.</p>
-        </div>
+        <form id="bookingForm">
+            <!-- Hidden date inputs for form submission -->
+            <input type="date" id="checkInDate" style="display:none;">
+            <input type="date" id="checkOutDate" style="display:none;">
+            <input type="text" id="nightsCount" value="0 night(s)" readonly style="display:none;">
 
-        <!-- Booking Form Card -->
-        <div class="booking-form-card">
-            <div class="form-step-indicator">
-                <div class="form-step form-step-active">1. Select room</div>
-                <div class="form-step">2. Enter details</div>
+            <!-- Calendar Panel -->
+            <div class="calendar-panel">
+                <div class="calendar-controls">
+                    <div class="calendar-input">
+                        <label>Check-in</label>
+                        <input type="text" id="displayCheckIn" class="calendar-value" readonly value="--">
+                    </div>
+                    <div class="calendar-input">
+                        <label>Check-out</label>
+                        <input type="text" id="displayCheckOut" class="calendar-value" readonly value="--">
+                    </div>
+                    <div class="calendar-input">
+                        <label>Check-in time</label>
+                        <input type="time" id="checkInTime" name="checkInTime" class="calendar-value" required step="900" placeholder="HH:MM">
+                    </div>
+                    <div class="calendar-input">
+                        <label>Check-out time</label>
+                        <input type="time" id="checkOutTime" name="checkOutTime" class="calendar-value" required step="900" placeholder="HH:MM">
+                    </div>
+                    <div class="calendar-input">
+                        <label>Nights</label>
+                        <input type="text" id="displayNights" class="calendar-value" readonly value="0">
+                    </div>
+                </div>
+                <div id="calendarMonths" class="calendar-months"></div>
+                <p class="calendar-note">Select your desired stay dates directly on the calendar.</p>
             </div>
 
-            <form id="bookingForm">
-                <!-- Hidden date inputs for form submission -->
-                <input type="date" id="checkInDate" style="display:none;">
-                <input type="date" id="checkOutDate" style="display:none;">
-                <input type="text" id="nightsCount" value="0 night(s)" readonly style="display:none;">
+            <!-- Booking Form Card -->
+            <div class="booking-form-card">
+                <div class="form-step-indicator">
+                    <div class="form-step form-step-active">1. Select room</div>
+                    <div class="form-step">2. Enter details</div>
+                </div>
 
                 <!-- Step 1: Package Selection -->
                 <div class="step-panel step-active" data-step="1">
@@ -167,6 +175,8 @@
         const formSteps = document.querySelectorAll('.form-step');
         const stepPanels = document.querySelectorAll('.step-panel');
         const guestCountInput = document.getElementById('guestCount');
+        const checkInTimeInput = document.getElementById('checkInTime');
+        const checkOutTimeInput = document.getElementById('checkOutTime');
         const additionalGuestDetails = document.getElementById('additionalGuestDetails');
         const packageCards = document.querySelectorAll('.package-card');
         const roomPackageHidden = document.getElementById('roomPackage');
@@ -200,6 +210,10 @@
             if (!dateString) return '--';
             const date = parseLocalDate(dateString);
             return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function formatTimeLabel(timeString) {
+            return timeString || '--';
         }
 
         function updateNights() {
@@ -371,17 +385,38 @@
             highlightSelectedDates();
         });
 
+        checkInTimeInput.addEventListener('change', () => {
+            console.log('Check-in time selected:', checkInTimeInput.value);
+        });
+
+        checkOutTimeInput.addEventListener('change', () => {
+            console.log('Check-out time selected:', checkOutTimeInput.value);
+        });
+
         bookingForm.addEventListener('submit', function (event) {
             const checkIn = checkInDate.value ? parseLocalDate(checkInDate.value) : null;
             const checkOut = checkOutDate.value ? parseLocalDate(checkOutDate.value) : null;
+            const checkInTime = checkInTimeInput.value;
+            const checkOutTime = checkOutTimeInput.value;
+
             if (!checkInDate.value || !checkOutDate.value) {
                 event.preventDefault();
                 alert('Please select both check-in and check-out dates.');
                 return;
             }
+            if (!checkInTime || !checkOutTime) {
+                event.preventDefault();
+                alert('Please select both check-in and check-out times.');
+                return;
+            }
             if (checkOut < checkIn) {
                 event.preventDefault();
                 alert('Check-out date cannot be before check-in date. Same-day checkout is allowed.');
+                return;
+            }
+            if (checkInDate.value === checkOutDate.value && checkOutTime < checkInTime) {
+                event.preventDefault();
+                alert('Check-out time cannot be before check-in time on the same day.');
             }
         });
 

@@ -29,6 +29,13 @@
   justify-content: space-between;
 }
 
+.header-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
 .panel-header h3 {
   color: #0f172a;
   font-size: 18px;
@@ -86,6 +93,17 @@
   border: 1px solid #dbe3ef;
   border-radius: 8px;
   background: #ffffff;
+}
+
+.header-right select {
+  height: 36px;
+  border: 1px solid #dbe3ef;
+  border-radius: 6px;
+  background: #ffffff;
+  padding: 0 10px;
+  font-size: 13px;
+  color: #64748b;
+  cursor: pointer;
 }
 
 .booking-search {
@@ -229,4 +247,74 @@
     flex-basis: auto;
     width: 100%;
   }
+}
+
+/* Modal styles */
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  background-color: rgba(0,0,0,0.4);
+}
+
+.modal-content {
+  background-color: #fefefe;
+  margin: 15% auto;
+  padding: 20px;
+  border: 1px solid #888;
+  width: 80%;
+  max-width: 400px;
+  border-radius: 8px;
+}
+
+.close {
+  color: #aaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.close:hover,
+.close:focus {
+  color: black;
+  text-decoration: none;
+}
+
+.modal h2 {
+  margin-top: 0;
+}
+
+.modal form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal label {
+  font-weight: 600;
+}
+
+.modal input {
+  padding: 8px;
+  border: 1px solid #dbe3ef;
+  border-radius: 4px;
+}
+
+.modal button {
+  padding: 10px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.modal button:hover {
+  background: #1d4ed8;
 }

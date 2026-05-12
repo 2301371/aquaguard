@@ -14,18 +14,16 @@
   <div class="booking-panel">
     <div class="panel-header">
       <h3>Bookings</h3>
-      <a href="#">Export</a>
-    </div>
-
-  
+      <div class="header-right">
+        <a href="#">Export</a>
+        <select aria-label="Filter bookings by status">
+          <option>All status</option>
+          <option>Pending</option>
+          <option>Confirmed</option>
+          <option>Checked In</option>
+          <option>Cancelled</option>
+        </select>
       </div>
-      <select aria-label="Filter bookings by status">
-        <option>All status</option>
-        <option>Pending</option>
-        <option>Confirmed</option>
-        <option>Checked In</option>
-        <option>Cancelled</option>
-      </select>
     </div>
 
     <div class="booking-list">
@@ -89,5 +87,89 @@
       </div>
     </div>
   </div>
+
+  <!-- Check In Modal -->
+  <div id="checkInModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Check In</h2>
+      <form id="checkInForm">
+        <label for="checkInTime">Check In Time:</label>
+        <input type="time" id="checkInTime" required>
+        <button type="submit">Submit</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Check Out Modal -->
+  <div id="checkOutModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>Check Out</h2>
+      <form id="checkOutForm">
+        <label for="checkOutTime">Check Out Time:</label>
+        <input type="time" id="checkOutTime" required>
+        <button type="submit">Submit</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Get all booking items
+    const bookingItems = document.querySelectorAll('.booking-item');
+
+    bookingItems.forEach(item => {
+      const actions = item.querySelectorAll('.booking-action');
+      actions.forEach(button => {
+        if (button.textContent.trim() === 'Check In') {
+          button.addEventListener('click', () => {
+            document.getElementById('checkInModal').style.display = 'block';
+          });
+        }
+        if (button.textContent.trim() === 'Details') {
+          button.addEventListener('click', () => {
+            document.getElementById('checkOutModal').style.display = 'block';
+          });
+        }
+      });
+    });
+
+    // Close modals
+    document.querySelectorAll('.close').forEach(closeBtn => {
+      closeBtn.addEventListener('click', () => {
+        document.getElementById('checkInModal').style.display = 'none';
+        document.getElementById('checkOutModal').style.display = 'none';
+      });
+    });
+
+    // Handle check in form
+    document.getElementById('checkInForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const time = document.getElementById('checkInTime').value;
+      if (time) {
+        alert('Checked in at ' + time);
+        // Here you can add code to update Firebase or change status
+        document.getElementById('checkInModal').style.display = 'none';
+      }
+    });
+
+    // Handle check out form
+    document.getElementById('checkOutForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const time = document.getElementById('checkOutTime').value;
+      if (time) {
+        alert('Checked out at ' + time);
+        // Here you can add code to update Firebase or change status
+        document.getElementById('checkOutModal').style.display = 'none';
+      }
+    });
+
+    // Close modal when clicking outside
+    window.addEventListener('click', (event) => {
+      if (event.target.classList.contains('modal')) {
+        event.target.style.display = 'none';
+      }
+    });
+  </script>
 </body>
 </html>
